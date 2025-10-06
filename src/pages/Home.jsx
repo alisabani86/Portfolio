@@ -498,7 +498,7 @@ function Home() {
                 <div style={{
                   display: 'flex',
                   transition: 'transform 0.5s ease-in-out',
-                  transform: `translateX(-${currentReviewIndex * 100}%)`,
+                  transform: `translateX(-${currentReviewIndex * 100}%)`
 
                 }}>
                   {reviews.map((review) => (
