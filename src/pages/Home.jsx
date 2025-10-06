@@ -492,13 +492,14 @@ function Home() {
           <h2 className="section-title">Client Reviews</h2>
 
           {reviews.length > 0 ? (
-            <div style={{ position: 'relative', maxWidth: '800px', margin: '0 auto' }}>
+            <div style={{ position: 'relative', maxWidth: '800px', margin: '0 auto'  }}>
               {/* Carousel Container */}
-              <div style={{ overflow: 'hidden', borderRadius: '12px' }}>
+              <div style={{ overflow: 'hidden', borderRadius: '12px'}}>
                 <div style={{
                   display: 'flex',
                   transition: 'transform 0.5s ease-in-out',
-                  transform: `translateX(-${currentReviewIndex * 100}%)`
+                  transform: `translateX(-${currentReviewIndex * 100}%)`,
+
                 }}>
                   {reviews.map((review) => (
                     <div
@@ -508,7 +509,8 @@ function Home() {
                         padding: '3rem 2rem',
                         background: 'rgba(255, 255, 255, 0.02)',
                         borderRadius: '12px',
-                        textAlign: 'center'
+                        textAlign: 'center',
+                        alignContent: 'center',
                       }}
                     >
                       <p style={{
@@ -522,7 +524,7 @@ function Home() {
                         "{review.message}"
                       </p>
                       <p style={{ fontSize: '0.95rem', color: '#888' }}>
-                        -{review.name} on {review.work_period}
+                        - {review.name}  {review.work_period}
                       </p>
                     </div>
                   ))}
@@ -644,7 +646,7 @@ function Home() {
         <section className="contact" id="contact">
           <h2 className="section-title">Get In Touch</h2>
           <p className="contact-text">Let's work together on your next project</p>
-          <a href="mailto:hello@example.com" className="btn btn-primary">Contact Me</a>
+          <a href="mailto:alisabani86@gmail.com" className="btn btn-primary">Contact Me</a>
         </section>
       </main>
 
