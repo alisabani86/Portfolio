@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../lib/supabase'
+import { truncateText, stripHTML } from '../lib/textUtils.jsx'
+import RichTextEditor from './RichTextEditor'
 
 function Projects() {
   const [projects, setProjects] = useState([])
@@ -23,7 +25,7 @@ function Projects() {
   const [uploading, setUploading] = useState(false)
   const [uploadingContent, setUploadingContent] = useState(false)
   const [uploadError, setUploadError] = useState('')
-  const contentTextareaRef = useRef(null)
+  const contentEditorRef = useRef(null)
 
   useEffect(() => {
     fetchProjects()
@@ -150,15 +152,11 @@ function Projects() {
         .from('images')
         .getPublicUrl(filePath)
 
-      // Insert image markdown at cursor position
-      const textarea = contentTextareaRef.current
-      const cursorPos = textarea.selectionStart
-      const textBefore = formData.content.substring(0, cursorPos)
-      const textAfter = formData.content.substring(cursorPos)
-      const imageMarkdown = `\n![Image](${publicUrl})\n`
-
-      const newContent = textBefore + imageMarkdown + textAfter
-      setFormData({ ...formData, content: newContent })
+      // Insert image into editor using ref
+      if (contentEditorRef.current) {
+        const imageHTML = `<p><img src="${publicUrl}" alt="Uploaded image" style="max-width: 100%; height: auto; border-radius: 8px; margin: 1rem 0; display: block;" /></p>`
+        contentEditorRef.current.insertHTML(imageHTML)
+      }
 
       // Reset file input
       event.target.value = ''
@@ -187,15 +185,22 @@ function Projects() {
       return
     }
 
-    // Insert video markdown at cursor position
-    const textarea = contentTextareaRef.current
-    const cursorPos = textarea.selectionStart
-    const textBefore = formData.content.substring(0, cursorPos)
-    const textAfter = formData.content.substring(cursorPos)
-    const videoMarkdown = `\n[youtube:${videoId}]\n`
-
-    const newContent = textBefore + videoMarkdown + textAfter
-    setFormData({ ...formData, content: newContent })
+    // Insert video HTML into editor using ref
+    if (contentEditorRef.current) {
+      const videoHTML = `
+        <div style="position: relative; width: 100%; padding-bottom: 56.25%; margin: 1.5rem 0; border-radius: 8px; overflow: hidden;">
+          <iframe
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
+            src="https://www.youtube.com/embed/${videoId}"
+            title="YouTube video"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+      `
+      contentEditorRef.current.insertHTML(videoHTML)
+    }
   }
 
   const handleSubmit = async (e) => {
@@ -325,23 +330,28 @@ function Projects() {
             onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
             required
           />
-          <textarea
-            placeholder="Short Description"
-            value={formData.description}
-            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-          />
           <div>
             <label style={{ display: 'block', color: '#888', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
-              Full Content (supports images)
+              Short Description (WYSIWYG Editor)
             </label>
-            <textarea
-              ref={contentTextareaRef}
-              placeholder="Full Content (detailed project description)"
-              value={formData.content}
-              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-              style={{ minHeight: '150px', marginBottom: '0.5rem' }}
+            <RichTextEditor
+              value={formData.description}
+              onChange={(value) => setFormData({ ...formData, description: value })}
+              placeholder="Start typing... Select text and use toolbar to format (Bold, Italic, Lists, etc.)"
             />
-            <div style={{ marginBottom: '1rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            <div style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.75rem', marginBottom: '1rem', background: '#0a0a0a', padding: '0.75rem', borderRadius: '6px', border: '1px solid #222' }}>
+              <p style={{ marginBottom: '0.5rem', fontWeight: '600', color: '#888' }}>💡 How to use:</p>
+              <p style={{ marginBottom: '0.3rem' }}>1. Type your text normally</p>
+              <p style={{ marginBottom: '0.3rem' }}>2. Select text you want to format</p>
+              <p style={{ marginBottom: '0.3rem' }}>3. Click toolbar buttons: <strong>B</strong> (bold), <em>I</em> (italic), numbered/bullet lists</p>
+              <p style={{ marginBottom: '0' }}>4. See your formatting instantly!</p>
+            </div>
+          </div>
+          <div>
+            <label style={{ display: 'block', color: '#888', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
+              Full Content (WYSIWYG Editor + Media Upload)
+            </label>
+            <div style={{ marginBottom: '0.75rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               <label
                 style={{
                   display: 'inline-block',
@@ -353,7 +363,7 @@ function Projects() {
                   fontSize: '0.9rem'
                 }}
               >
-                {uploadingContent ? 'Uploading...' : '+ Add Image'}
+                {uploadingContent ? 'Uploading...' : '📷 Add Image'}
                 <input
                   type="file"
                   accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
@@ -375,11 +385,17 @@ function Projects() {
                   fontSize: '0.9rem'
                 }}
               >
-                + Add YouTube Video
+                🎥 Add YouTube Video
               </button>
             </div>
-            <p style={{ fontSize: '0.85rem', color: '#666', marginBottom: '1rem' }}>
-              Click to upload an image or add a YouTube video. They will be inserted at cursor position.
+            <RichTextEditor
+              ref={contentEditorRef}
+              value={formData.content}
+              onChange={(value) => setFormData({ ...formData, content: value })}
+              placeholder="Write your detailed project description... Use the toolbar to format text, and the buttons above to add images and videos!"
+            />
+            <p style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.75rem', marginBottom: '1rem' }}>
+              💡 Format text with the toolbar, then use the buttons above to add images and YouTube videos!
             </p>
           </div>
           <div>
@@ -547,7 +563,7 @@ function Projects() {
                 {project.published && <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: '#4ade80' }}>✓ Published</span>}
               </h3>
               <p><strong>Slug:</strong> {project.slug}</p>
-              <p>{project.description}</p>
+              <p>{truncateText(stripHTML(project.description), 120)}</p>
               {Array.isArray(project.technologies) && project.technologies.length > 0 && (
                 <p style={{ fontSize: '0.9rem', color: '#888' }}>
                   <strong>Tech:</strong> {project.technologies.join(', ')}

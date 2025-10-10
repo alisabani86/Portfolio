@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { renderHTML } from '../lib/textUtils.jsx'
 
 function ProjectDetail() {
   const { slug } = useParams()
@@ -55,95 +56,7 @@ function ProjectDetail() {
     return videoId || null
   }
 
-  // Parse content and render images and videos
-  const renderContent = (content) => {
-    if (!content) return null
-
-    // Combined regex for images and YouTube videos
-    const mediaRegex = /!\[.*?\]\((.*?)\)|\[youtube:(.*?)\]/g
-    const parts = []
-    let lastIndex = 0
-    let match
-
-    while ((match = mediaRegex.exec(content)) !== null) {
-      // Add text before media
-      if (match.index > lastIndex) {
-        const textBefore = content.substring(lastIndex, match.index)
-        if (textBefore.trim()) {
-          parts.push({ type: 'text', content: textBefore })
-        }
-      }
-
-      // Check if it's an image or video
-      if (match[1]) {
-        // Image
-        parts.push({ type: 'image', url: match[1] })
-      } else if (match[2]) {
-        // YouTube video
-        parts.push({ type: 'video', videoId: match[2] })
-      }
-
-      lastIndex = match.index + match[0].length
-    }
-
-    // Add remaining text
-    if (lastIndex < content.length) {
-      const textAfter = content.substring(lastIndex)
-      if (textAfter.trim()) {
-        parts.push({ type: 'text', content: textAfter })
-      }
-    }
-
-    return parts.map((part, index) => {
-      if (part.type === 'image') {
-        return (
-          <img
-            key={index}
-            src={part.url}
-            alt="Project content"
-            style={{
-              width: '100%',
-              height: 'auto',
-              borderRadius: '8px',
-              margin: '1.5rem 0',
-              border: '1px solid #333'
-            }}
-          />
-        )
-      } else if (part.type === 'video') {
-        return (
-          <div
-            key={index}
-            style={{
-              width: '100%',
-              aspectRatio: '16 / 9',
-              margin: '1.5rem 0',
-              borderRadius: '8px',
-              overflow: 'hidden',
-              border: '1px solid #333'
-            }}
-          >
-            <iframe
-              width="100%"
-              height="100%"
-              src={`https://www.youtube.com/embed/${part.videoId}`}
-              title="YouTube video"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              style={{ display: 'block' }}
-            />
-          </div>
-        )
-      } else {
-        return (
-          <p key={index} style={{ marginBottom: '1rem' }}>
-            {part.content}
-          </p>
-        )
-      }
-    })
-  }
+  // No longer needed - content is now HTML
 
   if (loading) {
     return (
@@ -197,9 +110,11 @@ function ProjectDetail() {
             </div>
           )}
 
-          <p style={{ fontSize: '1.25rem', color: '#888', marginBottom: '1.5rem' }}>
-            {project.description}
-          </p>
+          <div
+            style={{ fontSize: '1.25rem', color: '#888', marginBottom: '1.5rem' }}
+            className="rich-text-content"
+            dangerouslySetInnerHTML={renderHTML(project.description)}
+          />
 
           {/* Links */}
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
@@ -291,13 +206,15 @@ function ProjectDetail() {
         {project.content && (
           <div style={{ marginBottom: '2rem' }}>
             <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>About This Project</h2>
-            <div style={{
-              fontSize: '1.1rem',
-              lineHeight: '1.8',
-              color: '#ccc'
-            }}>
-              {renderContent(project.content)}
-            </div>
+            <div
+              className="rich-text-content"
+              style={{
+                fontSize: '1.1rem',
+                lineHeight: '1.8',
+                color: '#ccc'
+              }}
+              dangerouslySetInnerHTML={renderHTML(project.content)}
+            />
           </div>
         )}
 

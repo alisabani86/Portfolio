@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { truncateText, stripHTML } from '../lib/textUtils.jsx'
 
 function Home() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [projects, setProjects] = useState([])
   const [allProjects, setAllProjects] = useState([])
   const [categories, setCategories] = useState([])
@@ -10,25 +12,36 @@ function Home() {
   const [showAllProjects, setShowAllProjects] = useState(false)
   const [reviews, setReviews] = useState([])
   const [currentReviewIndex, setCurrentReviewIndex] = useState(0)
+  const [isReviewPaused, setIsReviewPaused] = useState(false)
   const [reviewForm, setReviewForm] = useState({ name: '', work_period: '', message: '' })
   const [reviewSubmitStatus, setReviewSubmitStatus] = useState('')
 
   useEffect(() => {
     fetchCategories()
-    fetchProjects()
     fetchAllProjects()
     fetchReviews()
   }, [])
 
-  // Auto-rotate reviews every 5 seconds
+  // Load category from URL on mount and when categories are loaded
   useEffect(() => {
-    if (reviews.length > 0) {
+    const categorySlug = searchParams.get('category')
+    if (categorySlug && categories.length > 0) {
+      const category = categories.find(c => c.slug === categorySlug)
+      if (category) {
+        setSelectedCategory(category.id)
+      }
+    }
+  }, [searchParams, categories])
+
+  // Auto-rotate reviews every 5 seconds (pause on hover)
+  useEffect(() => {
+    if (reviews.length > 0 && !isReviewPaused) {
       const interval = setInterval(() => {
         setCurrentReviewIndex((prev) => (prev + 1) % reviews.length)
       }, 5000)
       return () => clearInterval(interval)
     }
-  }, [reviews.length])
+  }, [reviews.length, isReviewPaused])
 
   useEffect(() => {
     fetchProjects()
@@ -148,6 +161,18 @@ function Home() {
     setCurrentReviewIndex(index)
   }
 
+  const handleCategoryChange = (categoryId, categorySlug) => {
+    setSelectedCategory(categoryId)
+    if (categoryId === null) {
+      // Remove category from URL
+      searchParams.delete('category')
+      setSearchParams(searchParams)
+    } else {
+      // Add category to URL
+      setSearchParams({ category: categorySlug })
+    }
+  }
+
   const getYouTubeVideoId = (url) => {
     if (!url) return null
     let videoId = ''
@@ -232,7 +257,7 @@ function Home() {
           {/* Category Filter */}
           <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '3rem' }}>
             <button
-              onClick={() => setSelectedCategory(null)}
+              onClick={() => handleCategoryChange(null, null)}
               style={{
                 padding: '0.5rem 1.5rem',
                 background: !selectedCategory ? '#667eea' : 'transparent',
@@ -250,7 +275,7 @@ function Home() {
             {categories.map((category) => (
               <button
                 key={category.id}
-                onClick={() => setSelectedCategory(category.id)}
+                onClick={() => handleCategoryChange(category.id, category.slug)}
                 style={{
                   padding: '0.5rem 1.5rem',
                   background: selectedCategory === category.id ? '#667eea' : 'transparent',
@@ -326,7 +351,7 @@ function Home() {
                       <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: '#667eea' }}>★</span>
                     )}
                   </h3>
-                  <p>{project.description}</p>
+                  <p>{truncateText(stripHTML(project.description), 150)}</p>
                   {Array.isArray(project.technologies) && project.technologies.length > 0 && (
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '1rem 0' }}>
                       {project.technologies.map((tech, index) => (
@@ -492,7 +517,11 @@ function Home() {
           <h2 className="section-title">Client Reviews</h2>
 
           {reviews.length > 0 ? (
-            <div style={{ position: 'relative', maxWidth: '800px', margin: '0 auto'  }}>
+            <div
+              style={{ position: 'relative', maxWidth: '800px', margin: '0 auto'  }}
+              onMouseEnter={() => setIsReviewPaused(true)}
+              onMouseLeave={() => setIsReviewPaused(false)}
+            >
               {/* Carousel Container */}
               <div style={{ overflow: 'hidden', borderRadius: '12px'}}>
                 <div style={{
