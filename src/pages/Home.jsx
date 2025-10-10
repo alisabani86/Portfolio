@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { truncateText, stripHTML } from '../lib/textUtils.jsx'
+import { truncateText, stripHTML } from '../lib/textUtils'
 
 function Home() {
   const [searchParams, setSearchParams] = useSearchParams()
