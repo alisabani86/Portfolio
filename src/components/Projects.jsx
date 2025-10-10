@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../lib/supabase'
-import { truncateText, stripHTML } from '../lib/textUtils.jsx'
+import { truncateText, stripHTML } from '../lib/textUtils'
 import RichTextEditor from './RichTextEditor'
 
 function Projects() {

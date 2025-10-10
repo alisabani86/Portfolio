@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { renderHTML } from '../lib/textUtils.jsx'
+import { renderHTML } from '../lib/textUtils'
 
 function ProjectDetail() {
   const { slug } = useParams()

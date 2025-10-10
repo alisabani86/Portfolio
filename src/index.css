@@ -404,7 +404,7 @@ body {
   color: #e5e5e5;
   background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
   padding: 0.1rem 0.3rem;
-  borderRadius: 3px;
+  border-radius: 3px;
 }
 
 .rich-text-content em {
