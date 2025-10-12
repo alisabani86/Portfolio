@@ -1,6 +1,13 @@
 import { useMemo, useRef, forwardRef, useImperativeHandle } from 'react'
 import ReactQuill, { Quill } from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
+import hljs from 'highlight.js'
+import 'highlight.js/styles/atom-one-dark.css'
+
+// Register syntax highlighter with Quill
+if (typeof window !== 'undefined') {
+  window.hljs = hljs
+}
 
 const RichTextEditor = forwardRef(({ value, onChange, placeholder = "Start typing...", onImageRequest, onVideoRequest }, ref) => {
   const quillRef = useRef(null)
@@ -25,15 +32,20 @@ const RichTextEditor = forwardRef(({ value, onChange, placeholder = "Start typin
       ['bold', 'italic', 'underline'],
       [{ 'list': 'ordered'}, { 'list': 'bullet' }],
       ['link', 'image'],
+      ['code-block'],
       ['clean']
     ],
+    syntax: {
+      highlight: (text) => hljs.highlightAuto(text).value,
+    },
   }), [])
 
   const formats = [
     'header',
     'bold', 'italic', 'underline',
     'list', 'bullet',
-    'link', 'image'
+    'link', 'image',
+    'code-block'
   ]
 
   return (
@@ -208,6 +220,63 @@ const RichTextEditor = forwardRef(({ value, onChange, placeholder = "Start typin
 
         .rich-text-editor .ql-editor:focus {
           outline: none;
+        }
+
+        /* Code block styles */
+        .rich-text-editor .ql-editor pre.ql-syntax {
+          background: #1e1e1e;
+          color: #e5e5e5;
+          border: 1px solid #333;
+          border-radius: 8px;
+          padding: 1rem;
+          margin: 1rem 0;
+          overflow-x: auto;
+          font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+          font-size: 0.9rem;
+          line-height: 1.5;
+        }
+
+        /* Syntax highlighting overrides for dark theme */
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-comment,
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-quote {
+          color: #7f848e;
+        }
+
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-keyword,
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-selector-tag {
+          color: #c678dd;
+        }
+
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-string,
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-attr {
+          color: #98c379;
+        }
+
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-number,
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-literal {
+          color: #d19a66;
+        }
+
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-function,
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-title {
+          color: #61afef;
+        }
+
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-variable,
+        .rich-text-editor .ql-editor pre.ql-syntax .hljs-name {
+          color: #e06c75;
+        }
+
+        /* Code block button in toolbar */
+        .rich-text-editor .ql-toolbar button.ql-code-block {
+          position: relative;
+        }
+
+        .rich-text-editor .ql-toolbar button.ql-code-block:after {
+          content: '</>';
+          font-family: monospace;
+          font-size: 14px;
+          font-weight: bold;
         }
       `}</style>
     </div>
