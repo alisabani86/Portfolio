@@ -224,7 +224,7 @@ const RichTextEditor = forwardRef(({ value, onChange, placeholder = "Start typin
 
         /* Code block styles */
         .rich-text-editor .ql-editor pre.ql-syntax {
-          background: #1e1e1e;
+          background: #0a0a0a;
           color: #e5e5e5;
           border: 1px solid #333;
           border-radius: 8px;
