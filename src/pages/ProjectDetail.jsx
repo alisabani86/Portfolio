@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { supabase } from '../lib/supabase'
-import { renderHTML } from '../lib/textUtils'
+import { renderHTML, stripHTML } from '../lib/textUtils'
 import hljs from 'highlight.js'
 import 'highlight.js/styles/atom-one-dark.css'
+import { SITE_CONFIG, getFullImageUrl } from '../config/seo'
 
 function ProjectDetail() {
   const { slug } = useParams()
@@ -87,8 +89,57 @@ function ProjectDetail() {
     )
   }
 
+  const pageTitle = project ? `${project.title} - ${SITE_CONFIG.name} Portfolio` : `Project - ${SITE_CONFIG.name} Portfolio`
+  const pageDescription = project ? stripHTML(project.description).substring(0, 160) : 'View this project from my portfolio'
+  const pageUrl = `${SITE_CONFIG.siteUrl}/project/${slug}`
+  const projectImage = project?.thumbnail_url || getFullImageUrl(SITE_CONFIG.images.ogImage)
+
   return (
     <div className="app">
+      <Helmet>
+        {/* Basic Meta Tags */}
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+        <meta name="keywords" content={`${project?.title || 'project'}, ${project?.technologies?.join(', ') || ''}, web development, portfolio`} />
+
+        {/* Open Graph Meta Tags */}
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDescription} />
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={pageUrl} />
+        <meta property="og:image" content={projectImage} />
+        <meta property="og:site_name" content="Your Name Portfolio" />
+
+        {/* Twitter Card Meta Tags */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={pageDescription} />
+        <meta name="twitter:image" content={projectImage} />
+
+        {/* Additional SEO Tags */}
+        <link rel="canonical" content={pageUrl} />
+
+        {/* Structured Data - JSON-LD */}
+        {project && (
+          <script type="application/ld+json">
+            {JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "CreativeWork",
+              "name": project.title,
+              "description": stripHTML(project.description),
+              "url": pageUrl,
+              "image": projectImage,
+              "author": {
+                "@type": "Person",
+                "name": SITE_CONFIG.name
+              },
+              "keywords": project.technologies?.join(', ') || '',
+              "datePublished": project.created_at
+            })}
+          </script>
+        )}
+      </Helmet>
+
       <nav className="nav">
         <Link to="/" className="logo">Portfolio</Link>
         <Link to="/" className="btn btn-secondary" style={{ padding: '0.5rem 1.5rem', fontSize: '0.9rem' }}>
