@@ -482,6 +482,52 @@ body {
   border: 1px solid #333;
 }
 
+/* Code block styles for public view */
+.rich-text-content pre,
+.rich-text-content pre.ql-syntax {
+  background: #333;
+  color: #e5e5e5;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Syntax highlighting for code blocks in public view */
+.rich-text-content pre .hljs-comment,
+.rich-text-content pre .hljs-quote {
+  color: #7f848e;
+}
+
+.rich-text-content pre .hljs-keyword,
+.rich-text-content pre .hljs-selector-tag {
+  color: #c678dd;
+}
+
+.rich-text-content pre .hljs-string,
+.rich-text-content pre .hljs-attr {
+  color: #98c379;
+}
+
+.rich-text-content pre .hljs-number,
+.rich-text-content pre .hljs-literal {
+  color: #d19a66;
+}
+
+.rich-text-content pre .hljs-function,
+.rich-text-content pre .hljs-title {
+  color: #61afef;
+}
+
+.rich-text-content pre .hljs-variable,
+.rich-text-content pre .hljs-name {
+  color: #e06c75;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .hero-title {

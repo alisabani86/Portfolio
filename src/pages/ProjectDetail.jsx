@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { renderHTML } from '../lib/textUtils'
+import hljs from 'highlight.js'
+import 'highlight.js/styles/atom-one-dark.css'
 
 function ProjectDetail() {
   const { slug } = useParams()
@@ -12,6 +14,16 @@ function ProjectDetail() {
   useEffect(() => {
     fetchProject()
   }, [slug])
+
+  // Apply syntax highlighting after content loads
+  useEffect(() => {
+    if (project) {
+      // Highlight all code blocks
+      document.querySelectorAll('pre code, pre.ql-syntax').forEach((block) => {
+        hljs.highlightElement(block)
+      })
+    }
+  }, [project])
 
   const fetchProject = async () => {
     setLoading(true)
