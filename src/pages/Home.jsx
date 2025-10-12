@@ -247,6 +247,7 @@ function Home() {
         {/* Additional SEO Tags */}
         <meta name="robots" content="index, follow" />
         <meta name="googlebot" content="index, follow" />
+        <meta name="google-site-verification" content="7gwdD0qHmsvMI6TJRqAmik1to48sKfPqh313LWNwJe8" />
         <link rel="canonical" href={SITE_CONFIG.siteUrl} />
 
         {/* Structured Data - JSON-LD */}
