@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { supabase } from '../lib/supabase'
 import { truncateText, stripHTML } from '../lib/textUtils'
+import { SITE_CONFIG, getFullImageUrl, getKeywordsString, getPersonSchema } from '../config/seo'
 
 function Home() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -220,6 +222,39 @@ function Home() {
 
   return (
     <div className="app">
+      <Helmet>
+        {/* Basic Meta Tags */}
+        <title>{SITE_CONFIG.name} - {SITE_CONFIG.jobTitle} Portfolio</title>
+        <meta name="description" content={SITE_CONFIG.description} />
+        <meta name="keywords" content={getKeywordsString()} />
+        <meta name="author" content={SITE_CONFIG.name} />
+
+        {/* Open Graph Meta Tags for Social Media */}
+        <meta property="og:title" content={`${SITE_CONFIG.name} - ${SITE_CONFIG.jobTitle} Portfolio`} />
+        <meta property="og:description" content={SITE_CONFIG.tagline} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={SITE_CONFIG.siteUrl} />
+        <meta property="og:image" content={getFullImageUrl(SITE_CONFIG.images.ogImage)} />
+        <meta property="og:site_name" content={`${SITE_CONFIG.name} Portfolio`} />
+
+        {/* Twitter Card Meta Tags */}
+        <meta name="twitter:card" content={SITE_CONFIG.twitterCardType} />
+        <meta name="twitter:title" content={`${SITE_CONFIG.name} - ${SITE_CONFIG.jobTitle} Portfolio`} />
+        <meta name="twitter:description" content={SITE_CONFIG.tagline} />
+        <meta name="twitter:image" content={getFullImageUrl(SITE_CONFIG.images.twitterCard)} />
+        <meta name="twitter:creator" content={SITE_CONFIG.social.twitterHandle} />
+
+        {/* Additional SEO Tags */}
+        <meta name="robots" content="index, follow" />
+        <meta name="googlebot" content="index, follow" />
+        <link rel="canonical" href={SITE_CONFIG.siteUrl} />
+
+        {/* Structured Data - JSON-LD */}
+        <script type="application/ld+json">
+          {JSON.stringify(getPersonSchema())}
+        </script>
+      </Helmet>
+
       <nav className="nav">
         <div className="logo">Portfolio</div>
         <div className="nav-links">
@@ -675,7 +710,7 @@ function Home() {
         <section className="contact" id="contact">
           <h2 className="section-title">Get In Touch</h2>
           <p className="contact-text">Let's work together on your next project</p>
-          <a href="mailto:alisabani86@gmail.com" className="btn btn-primary">Contact Me</a>
+          <a href={`mailto:${SITE_CONFIG.email}`} className="btn btn-primary">Contact Me</a>
         </section>
       </main>
 
