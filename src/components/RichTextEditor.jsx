@@ -76,7 +76,7 @@ const RichTextEditor = forwardRef(({ value, onChange, placeholder = "Start typin
         .rich-text-editor .ql-container {
           border: 1px solid #333 !important;
           border-radius: 0 0 8px 8px;
-          background: #0a0a0a;
+          background: #333;
           min-height: 150px;
           font-size: 1rem;
         }
